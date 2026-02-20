@@ -1,35 +1,73 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState } from "react";
+import { nanoid } from "nanoid";
+import AddTaskForm from "./AddTaskForm";
+import TodoItem from "./TodoItem";
+import Modal from "./Modal";
+
+const INITIAL_TASKS = [
+    { id: "todo-0", name: "Eat", isComplete: true },
+    { id: "todo-1", name: "Sleep", isComplete: false },
+    { id: "todo-2", name: "Repeat", isComplete: false },
+];
 
 function App() {
-  const [count, setCount] = useState(0)
+    const [tasks, setTasks] = useState(INITIAL_TASKS);
+    const [isModalOpen, setIsModalOpen] = useState(false);
 
-  return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    function addTask(name) {
+        const newTask = { id: nanoid(), name, isComplete: false };
+        setTasks([...tasks, newTask]);
+        setIsModalOpen(false);
+    }
+
+    function toggleTaskCompleted(id) {
+        const updatedTasks = tasks.map((task) => {
+            if (id === task.id) {
+                return { ...task, isComplete: !task.isComplete };
+            }
+            return task;
+        });
+        setTasks(updatedTasks);
+    }
+
+    function deleteTask(id) {
+        setTasks(tasks.filter((task) => task.id !== id));
+    }
+
+    return (
+        <main className="m-4">
+            <button
+                onClick={() => setIsModalOpen(true)}
+                className="bg-blue-500 text-white px-4 py-1 rounded hover:bg-blue-600 active:bg-blue-700"
+            >
+                Add Task
+            </button>
+
+            <Modal
+                headerLabel="Add Task"
+                isOpen={isModalOpen}
+                onCloseRequested={() => setIsModalOpen(false)}
+            >
+                <AddTaskForm onNewTask={addTask} />
+            </Modal>
+
+            <section className="mt-4">
+                <h1 className="text-xl font-bold">To do</h1>
+                <ul>
+                    {tasks.map((task) => (
+                        <TodoItem
+                            key={task.id}
+                            id={task.id}
+                            name={task.name}
+                            isComplete={task.isComplete}
+                            onToggle={toggleTaskCompleted}
+                            onDelete={deleteTask}
+                        />
+                    ))}
+                </ul>
+            </section>
+        </main>
+    );
 }
 
-export default App
+export default App;
